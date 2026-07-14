@@ -34,36 +34,23 @@ listing them here hides the underlying character so only the leading
 file-type icon remains.  Expanders ([+], <+>, ...) are always shown."
   :type '(repeat string))
 
-(defvar nerd-icons-speedbar--label nil
-  "Row file path in scope during `speedbar-make-tag-line'.
-Bound across the tag-line call so the insertion override can resolve
-it before the row's name is drawn.")
-
-(defvar nerd-icons-speedbar--buffer-row nil
-  "Non-nil while drawing a buffer-view row.
-Tells `--icon-for-file' to `get-buffer' the label rather than treat it
-as a file path.")
+(defvar nerd-icons-speedbar--item nil
+  "Row file path or buffer in scope during `speedbar-make-tag-line'.")
 
 (defun nerd-icons-speedbar--icon-for-dir (file)
   "Return a nerd-icons directory glyph for FILE, honoring the face knob."
-  (let ((s (copy-sequence (nerd-icons-icon-for-dir file))))
-    (when nerd-icons-speedbar-directory-face
-      (add-face-text-property 0 (length s)
-                              `(:inherit ,nerd-icons-speedbar-directory-face)
-                              nil s))
-    s))
+  (if nerd-icons-speedbar-directory-face
+      (nerd-icons-icon-for-dir
+       file :face nerd-icons-speedbar-directory-face)
+    (nerd-icons-icon-for-dir file)))
 
-(defun nerd-icons-speedbar--icon-for-file (path)
-  "Return a nerd-icons file glyph for PATH.
-In buffer-view rows a matching live buffer takes over so its mode icon
-is used; otherwise fall back to `nerd-icons-icon-for-file'."
-  (when (stringp path)
-    (or (and nerd-icons-speedbar--buffer-row
-             (let ((buf (get-buffer path)))
-               (and (buffer-live-p buf)
-                    (with-current-buffer buf
-                      (nerd-icons-icon-for-buffer)))))
-        (nerd-icons-icon-for-file path))))
+(defun nerd-icons-speedbar--icon-for-file (item)
+  "Return a nerd-icons glyph for file or buffer ITEM."
+  (cond ((buffer-live-p item)
+         (with-current-buffer item
+           (nerd-icons-icon-for-buffer)))
+        ((stringp item)
+         (nerd-icons-icon-for-file item))))
 
 (defun nerd-icons-speedbar--alist ()
   "Return the nerd-icons variant of `speedbar-expand-image-button-alist'.
@@ -101,18 +88,16 @@ Keys in `nerd-icons-speedbar-hidden-markers' get an empty display."
   "Insertion override honoring string and function alist values.
 START/LENGTH span the button text."
   (when speedbar-use-images
-    (let* ((text (buffer-substring start (+ start length)))
+    (let* ((text (buffer-substring-no-properties
+                  start (+ start length)))
            (entry (cdr (assoc text speedbar-expand-image-button-alist)))
-           ;; Buffer rows: raw label so `get-buffer' can find it.
-           ;; File rows: expand so `icon-for-dir' can stat .git/etc.
-           (path (cond (nerd-icons-speedbar--buffer-row
-                        nerd-icons-speedbar--label)
-                       (nerd-icons-speedbar--label
-                        (expand-file-name nerd-icons-speedbar--label))
-                       (t (ignore-errors (speedbar-line-file)))))
            (display (cond ((stringp entry) entry)
-                          ((and (functionp entry) path)
-                           (funcall entry path)))))
+                          ((functionp entry)
+                           (let ((item
+                                  (or nerd-icons-speedbar--item
+                                      (ignore-errors
+                                        (speedbar-line-file)))))
+                             (and item (funcall entry item)))))))
       (when display
         ;; Clear `speedbar-button-face' so the glyph keeps its own face.
         (add-text-properties start (+ start length)
@@ -125,9 +110,12 @@ START/LENGTH span the button text."
 `speedbar-make-tag-line' passes the row label at arg 4 and the tag
 function at arg 5; the latter identifies buffer-view rows via
 `speedbar-buffer-click'."
-  (let ((nerd-icons-speedbar--buffer-row
-         (eq (nth 5 args) 'speedbar-buffer-click))
-        (nerd-icons-speedbar--label (nth 4 args)))
+  (let* ((label (nth 4 args))
+         (nerd-icons-speedbar--item
+          (cond ((eq (nth 5 args) 'speedbar-buffer-click)
+                 (get-buffer label))
+                ((stringp label)
+                 (expand-file-name label)))))
     (apply orig args)))
 
 (defvar nerd-icons-speedbar--saved nil
