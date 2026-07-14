@@ -1,0 +1,35 @@
+#+TITLE: nerd-icons-speedbar
+
+Render [[https://github.com/rainstormstudio/nerd-icons.el][nerd-icons]] glyphs in Emacs's built-in [[https://www.gnu.org/software/emacs/manual/html_node/speedbar/][Speedbar]] — file rows, buffer rows, tag markers, and expanders all pick up the same icon set [[https://github.com/rainstormstudio/nerd-icons-dired][nerd-icons-dired]] uses.
+
+* Requirements
+
+- Emacs 25.1+
+- [[https://github.com/rainstormstudio/nerd-icons.el][nerd-icons]] (installed and with a Nerd Font configured)
+
+* Installation
+
+** ~use-package~ with ~:vc~ (Emacs 30+)
+
+#+BEGIN_SRC emacs-lisp
+  (use-package nerd-icons-speedbar
+    :vc (:url "https://github.com/Akane-6730/nerd-icons-speedbar")
+    :hook (speedbar-mode . nerd-icons-speedbar-mode))
+#+END_SRC
+
+** Manual
+
+#+BEGIN_SRC sh
+  git clone https://github.com/Akane-6730/nerd-icons-speedbar.git \
+      ~/.emacs.d/site-lisp/nerd-icons-speedbar
+#+END_SRC
+
+#+BEGIN_SRC emacs-lisp
+  (use-package nerd-icons-speedbar
+    :load-path "site-lisp/nerd-icons-speedbar"
+    :hook (speedbar-mode . nerd-icons-speedbar-mode))
+#+END_SRC
+
+* Credits
+
+Inspired by [[https://codeberg.org/jwykeham/speedbar/src/branch/main/speedbar.el][jwykeham/speedbar]], which forks the built-in Speedbar and rewrites the rendering path. This package instead advises the built-in Speedbar with minimal changes.
