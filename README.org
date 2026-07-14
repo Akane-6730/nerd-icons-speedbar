@@ -2,6 +2,16 @@
 
 Render [[https://github.com/rainstormstudio/nerd-icons.el][nerd-icons]] glyphs in Emacs's built-in [[https://www.gnu.org/software/emacs/manual/html_node/speedbar/][Speedbar]] — file rows, buffer rows, tag markers, and expanders all pick up the same icon set [[https://github.com/rainstormstudio/nerd-icons-dired][nerd-icons-dired]] uses.
 
+* Screenshots
+
+File view:
+
+[[file:screenshots/files.png]]
+
+Buffer view:
+
+[[file:screenshots/buffers.png]]
+
 * Requirements
 
 - Emacs 25.1+
