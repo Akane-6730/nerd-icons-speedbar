@@ -24,7 +24,9 @@ Buffer view:
 #+BEGIN_SRC emacs-lisp
   (use-package nerd-icons-speedbar
     :vc (:url "https://github.com/Akane-6730/nerd-icons-speedbar")
-    :hook (speedbar-mode . nerd-icons-speedbar-mode))
+    :after speedbar
+    :custom
+    (nerd-icons-speedbar-mode 1))
 #+END_SRC
 
 ** Manual
@@ -37,7 +39,9 @@ Buffer view:
 #+BEGIN_SRC emacs-lisp
   (use-package nerd-icons-speedbar
     :load-path "site-lisp/nerd-icons-speedbar"
-    :hook (speedbar-mode . nerd-icons-speedbar-mode))
+    :after speedbar
+    :custom
+    (nerd-icons-speedbar-mode 1))
 #+END_SRC
 
 * Credits
